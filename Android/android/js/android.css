@@ -1,0 +1,7 @@
+/* موبایل: نوار وضعیت/ناچ؛ فقط چیزهایی که در اندروید معنا ندارند مخفی‌اند (بروزرسانی هسته‌ها، روش‌های DNS-بروزرسانی) */
+body.android main{max-width:none;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 28px}
+body.android #btn-core-xray,body.android #btn-core-md,body.android #btn-core-sd,body.android #btn-core-cd,body.android #btn-core-sb,body.android #btn-core-upd,body.android #btn-core-reset,
+body.android #app-name,body.android #btn-addapp{display:none!important}
+body.android .power{width:230px;height:230px}
+
+#pg-app .card:nth-of-type(2){display:none!important}

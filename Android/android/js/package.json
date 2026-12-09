@@ -1,0 +1,1 @@
+{"name":"iwana-android-js","private":true,"scripts":{"build":"node build.js"},"devDependencies":{"buffer":"6.0.3","esbuild":"0.25.10"},"dependencies":{"events":"^3.3.0","path-browserify":"^1.0.1"}}

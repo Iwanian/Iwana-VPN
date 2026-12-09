@@ -1,0 +1,22 @@
+{
+  "name": "iwana-vpn",
+  "productName": "Iwana VPN",
+  "version": "1.0.1",
+  "description": "Iwana VPN — کلاینت ویندوز (پیش‌نمایش)",
+  "main": "src/main.js",
+  "license": "MPL-2.0",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "pack:win": "npx @electron/packager . IwanaVPN --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --extra-resource=bin/win/xray.exe --extra-resource=bin/win/geoip.dat --extra-resource=bin/win/geosite.dat --extra-resource=bin/win/wintun.dll --extra-resource=bin/win/masterdnsvpn-client.exe --extra-resource=bin/win/psiphon-core.exe --extra-resource=bin/win/cottendns-client.exe --extra-resource=bin/win/stormdns-client.exe --extra-resource=bin/win/soar-client.exe --extra-resource=bin/win/Soar-LICENSE-Apache2.txt --extra-resource=bin/win/StormDNS-LICENSE.txt --extra-resource=bin/win/CottenDNS-LICENSE.txt --extra-resource=bin/win/Psiphon-LICENSE-GPLv3.txt --extra-resource=bin/win/MasterDnsVPN-LICENSE.txt --ignore=^/bin --ignore=^/dist --ignore=^/tests --win32metadata.requested-execution-level=requireAdministrator && node tools/slim.js dist/IwanaVPN-win32-x64",
+    "installer": "node tools/build.js x64 arm64",
+    "installer:x64": "node tools/build.js x64",
+    "installer:ia32": "node tools/build.js ia32",
+    "appimage": "sh tools/build-appimage.sh"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^44.8.0",
+    "vazirmatn": "^33.0.3"
+  }
+}

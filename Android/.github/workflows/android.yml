@@ -1,0 +1,124 @@
+name: Android APK
+
+# ساخت ابری APK:  GitHub ← Actions ← «Android APK» ← Run workflow  (یا با گذاشتن تگ مثل v1.0.0)
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # اندروید SDK روی خود رانر نصب است؛ فقط پلتفرم/ابزار/NDK لازم را اضافه می‌کنیم
+      - name: Android SDK + NDK
+        run: |
+          SDKM="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      # ۱) هستهٔ Xray برای اندروید (AAR) با gomobile
+      - name: Build Xray AAR
+        working-directory: android/core
+        run: |
+          go get github.com/xtls/xray-core@latest golang.org/x/mobile@latest
+          go mod tidy
+          go install golang.org/x/mobile/cmd/gomobile@latest golang.org/x/mobile/cmd/gobind@latest
+          gomobile init
+          mkdir -p ../app/libs
+          gomobile bind -target=android/arm64,android/arm -androidapi 21 -trimpath -ldflags="-s -w -extldflags=-Wl,-z,max-page-size=16384" -o ../app/libs/iwanacore.aar ./iwanacore
+          ls -la ../app/libs
+
+      # ۱.۵) هسته‌های کمکی: DNS (cottenDNS/StormDNS/MasterDns/Soar)
+      - name: Build helper cores
+        run: bash android/tools/build-cores.sh
+
+      # فایل‌های geo برای Xray داخل ریپو هستند (android/app/src/main/assets/xray): geoip = private + ایران (برای «سایت‌های ایرانی تونل نشوند»)
+      # و geosite = فهرست دامنه‌های ایرانی (category-ir). اگر نبودند ساخت قرمز می‌شود تا برنامه‌ای که Xray در آن بالا نمی‌آید ساخته نشود.
+      - name: Check Xray geo files
+        run: |
+          D=android/app/src/main/assets/xray
+          ls -la "$D"
+          [ "$(stat -c%s $D/geoip.dat)" -gt 10000 ] && [ "$(stat -c%s $D/geosite.dat)" -gt 10000 ] || { echo "geo files missing/too small"; exit 1; }
+          grep -c "IR" "$D/geoip.dat" >/dev/null && grep -c "CATEGORY-IR" "$D/geosite.dat" >/dev/null
+
+      # ۲) رابط کاربری + موتور JS (همان کد دسکتاپ) داخل assets
+      - name: Build web assets
+        working-directory: android/js
+        run: |
+          npm install --no-audit --no-fund
+          node build.js
+
+      # ۳) تست‌های سریع JS
+      - name: Unit tests
+        run: node --test tests/android-shim.test.js
+
+      # ۴) کلید امضا: اگر Secret گذاشته باشید از آن، وگرنه کلید داخل ریپو
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KS_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "KS_PASS=${{ secrets.ANDROID_KEYSTORE_PASS }}" >> "$GITHUB_ENV"
+            echo "KS_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> "$GITHUB_ENV"
+          fi
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Build APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      # بررسی خود APK: امضا، مانیفست و ABIها (اگر امضا خراب باشد همین‌جا قرمز می‌شود)
+      - name: Verify APK
+        run: |
+          BT="$ANDROID_SDK_ROOT/build-tools/34.0.0"
+          for f in android/app/build/outputs/apk/release/*.apk; do
+            echo "=== $f"; ls -la "$f"
+            "$BT/apksigner" verify --verbose --print-certs "$f" | head -12
+            "$BT/aapt2" dump badging "$f" | grep -E "^(package|sdkVersion|targetSdkVersion|native-code|application-label:)" 
+            unzip -l "$f" | grep -E "lib/|classes|resources.arsc|AndroidManifest" | head -40
+          done
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$(ls android/app/build/outputs/apk/release/*.apk | head -1)" | head -80
+
+      - name: Name the APK
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/release/app-universal-release.apk "IwanaVPN-$VER-android.apk"
+          ls -la IwanaVPN-*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IwanaVPN-android-apk
+          path: IwanaVPN-*-android.apk
+
+      - name: Attach to release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: IwanaVPN-*-android*.apk

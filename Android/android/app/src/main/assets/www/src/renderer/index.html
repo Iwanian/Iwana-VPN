@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iwana VPN</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="android.css">
+</head>
+<body class="android">
+<div id="splash"><canvas id="sstars"></canvas><div id="splash-t" class="splash-t"></div></div>
+<canvas id="stars"></canvas>
+<main>
+  <header>
+    <div class="brand"><img src="../../assets/logo.png" alt=""><span class="brand-name">Iwana VPN</span><span id="badge" class="badge" hidden></span></div>
+    <div class="hbtns">
+      <button id="btn-settings" class="chip">تنظیمات</button>
+    </div>
+  </header>
+
+  <section id="view-home">
+    <div class="hero" id="blk-hero">
+      <button id="power" class="power" data-phase="idle" aria-label="اتصال">
+        <canvas id="pgal" width="440" height="440"></canvas>
+        <svg class="pico" viewBox="0 0 24 24" width="50" height="50" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>
+      </button>
+      <div id="hero-text">
+        <h1 id="status-title">قطع</h1>
+        <p id="status-ip" class="ipline" hidden></p>
+        <p class="subline"><img id="flag" class="flag" alt="" hidden><span id="status-sub">یک سرور انتخاب کنید و دکمه را بزنید</span></p>
+        <div id="timer" class="timer" hidden>۰۰:۰۰:۰۰</div>
+      </div>
+    </div>
+
+    <div id="limit-note" class="notice info" hidden></div>
+    <div id="notice" class="notice" hidden></div>
+
+    <div id="blk-servers">
+    <div class="list-head">
+      <h2>سرورها</h2>
+      <div class="hbtns"><button id="btn-country" class="chip"><img id="cflag" class="flag" alt="" hidden><span id="ctxt">کشور</span></button><button id="btn-refresh" class="chip"><span class="spin" hidden></span><span id="refresh-txt">به‌روزرسانی</span></button></div>
+    </div>
+    <div class="dd">
+      <button id="dd-btn" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="dd-cur"><b id="dd-name">—</b><small id="dd-sub"></small></span><span class="dd-arrow">▾</span></button>
+      <ul id="groups" class="groups dd-list" role="listbox" hidden></ul>
+    </div>
+    </div>
+    <a id="ad" class="ad blk" href="#" hidden><img id="ad-img" class="adimg" alt="" hidden><b id="ad-title"></b><span id="ad-text"></span></a>
+      <div id="blk-add" class="addrow home-add">
+      <button id="btn-clip2" class="chip">افزودن کانفیگ از کلیپ‌بورد</button>
+      <button id="btn-sub2" class="chip">افزودن ساب</button>
+    </div>
+    <div id="home-toast" class="notice info" hidden></div>
+    <div id="fb-bar" class="fbbar" role="dialog" aria-live="polite"><div class="fbq">از این اتصال راضی هستید؟</div><div class="fbrow"><button id="fb-yes" class="fbbtn yes">بله. سرعت خوبی دارد!</button><button id="fb-no" class="fbbtn no">خیر. کند/قطع می باشد!</button></div></div>
+  </section>
+
+
+  <section id="view-settings" hidden>
+    <div class="list-head"><h2>تنظیمات</h2></div>
+    <div class="tiles">
+      <button class="tile wide" id="tile-look" data-page="pg-look"><span class="ti">◐</span><b>ظاهر اپلیکیشن</b></button>
+      <button class="tile" data-page="pg-split"><span class="ti">⇄</span><b>تونل برنامه‌ها</b></button>
+      <button class="tile" data-page="pg-servers"><span class="ti">⟳</span><b>بروزرسانی سرورها</b></button>
+      <button class="tile" data-page="pg-mine"><span class="ti">＋</span><b>کانفیگ‌ها و ساب‌های من</b></button>
+      <button class="tile" data-page="pg-app"><span class="ti">⬇</span><b>بروزرسانی برنامه</b></button>
+      <button class="tile" data-page="pg-after"><span class="ti">⛨</span><b>پس از اتصال</b></button>
+      <button class="tile" data-page="pg-usage"><span class="ti">▥</span><b>آمار مصرف</b></button>
+      <button class="tile" data-page="pg-res"><span class="ti">✦</span><b>منابع ما</b></button>
+      <button class="tile" id="tile-support"><span class="ti">♥</span><b>حمایت از ما</b></button>
+    </div>
+    <button id="btn-back" class="chip wide">بازگشت</button>
+  </section>
+
+  <section id="pg-look" class="spage" hidden>
+    <div class="card">
+      <h2>ظاهر اپلیکیشن</h2>
+      <p class="muted">پس‌زمینه</p>
+      <div class="seg" id="look-bg"><button data-v="stars">ستاره‌ها</button><button data-v="plain">ساده</button></div>
+      <label class="row"><span>خاموش کردن انیمیشن‌ها</span><input type="checkbox" id="look-noanim"></label>
+      <label class="row"><span>نمایش دکمه‌های افزودن کانفیگ و ساب در صفحهٔ اصلی</span><input type="checkbox" id="opt-homeadd"></label>
+      <p class="muted">شکل دکمهٔ اتصال</p>
+      <div class="seg" id="look-btn"><button data-v="circle">دایره</button><button data-v="gal">کهکشان</button></div>
+      <p class="muted">حالت برنامه</p>
+      <div class="seg" id="look-theme"><button data-v="dark">تیره</button><button data-v="light">روشن</button></div>
+      <p class="muted">رنگ دکمه در هر حالت</p>
+      <div class="colrow"><span>قطع</span><input type="color" data-ph="idle"></div>
+      <div class="colrow"><span>در حال اتصال</span><input type="color" data-ph="connecting"></div>
+      <div class="colrow"><span>متصل</span><input type="color" data-ph="connected"></div>
+      <div class="colrow"><span>خطا</span><input type="color" data-ph="error"></div>
+      <button id="look-reset" class="chip wide">بازگشت به پیش‌فرض</button>
+    </div>
+    <button class="chip wide pback">بازگشت</button>
+  </section>
+
+  <section id="pg-split" class="spage" hidden>
+    <div class="card">
+      <h2>تونل برنامه‌ها</h2>
+      <select id="split-sel" class="input sel"><option value="all">تونل همه برنامه‌ها</option><option value="only">تونل برنامه‌های انتخاب‌شده</option><option value="except">عدم تونل برنامه‌های انتخاب‌شده</option></select>
+      <div id="split-apps" hidden>
+        <p class="muted" id="split-hint"></p>
+        <div id="app-list" class="chips"></div>
+        <div class="row-btns"><button id="btn-pick" class="chip">انتخاب برنامه</button><input id="app-name" class="input" dir="ltr" spellcheck="false" placeholder="com.android.chrome"><button id="btn-addapp" class="chip">افزودن</button></div>
+      </div>
+      <p class="muted">برای اعمال تغییر، یک بار قطع و دوباره وصل شوید.</p>
+    </div>
+    <button class="chip wide pback">بازگشت</button>
+  </section>
+
+  <section id="pg-servers" class="spage" hidden>
+    <div class="card">
+      <h2>بروزرسانی سرورها</h2>
+      <select id="upd-sel" class="input sel"><option value="api">عادی</option><option value="mirror">آدرس داخلی</option><option value="tunnel">با تونل DNS</option></select>
+      <div id="tun-box" hidden>
+        <p class="muted">لینک کانفیگ DNS خود را (همراه ریزالورها) اینجا بگذارید. نمونه: cottendns://دامنه?m=1&amp;k=کلید&amp;r=1.1.1.1,8.8.8.8 — یا stormdns:// و masterdns:// با همان قالب. اگر روش‌های سریع‌تر جواب ندهند، لیست از این تونل گرفته می‌شود.</p>
+        <textarea id="tun-link" class="input" dir="ltr" rows="3" spellcheck="false" placeholder="cottendns://v.example.com?m=1&amp;k=KEY&amp;r=1.1.1.1,8.8.8.8"></textarea>
+        <p class="muted">لینک‌های پروفایل هم پذیرفته می‌شوند: soar://… ، cottendns://… ، stormdns://… و masterdns://…</p>
+        <p class="muted">ریزالورهای دلخواه برای این تونل (اختیاری؛ هر خط یک IP). اگر پر باشد به‌جای ریزالورهای داخل لینک استفاده می‌شود:</p>
+        <textarea id="tun-res" class="input" dir="ltr" rows="3" spellcheck="false" placeholder="1.1.1.1&#10;8.8.8.8"></textarea>
+        <div class="row-btns"><button id="btn-tun-save" class="chip primary">ذخیره و آزمایش</button><span id="tun-msg" class="muted"></span></div>
+      </div>
+      <p class="muted">آخرین فهرست سالم همیشه نگه داشته می‌شود.</p>
+    </div>
+    <button class="chip wide pback">بازگشت</button>
+  </section>
+
+  <section id="pg-mine" class="spage" hidden>
+    <div class="card">
+      <h2>کانفیگ‌ها و ساب‌های من</h2>
+      <div class="addrow">
+        <button id="btn-clip" class="chip">افزودن از کلیپ‌بورد</button>
+        <button id="btn-sub" class="chip">افزودن ساب</button>
+      </div>
+      <div id="toast" class="notice info" hidden></div>
+      <div id="my-list" class="my"></div>
+    </div>
+    <button class="chip wide pback">بازگشت</button>
+  </section>
+
+  <section id="pg-app" class="spage" hidden>
+    <div class="card">
+      <h2>بروزرسانی برنامه</h2>
+      <p class="muted" id="app-ver"></p>
+      <div class="row-btns"><button id="btn-app-chk" class="chip primary"><span class="spin" hidden></span><span id="app-chk-txt">بررسی نسخهٔ جدید فیلترشکن</span></button><button id="btn-app-dl" class="chip" hidden>دانلود نسخهٔ جدید</button></div>
+      <p class="muted" id="app-msg"></p>
+    </div>
+    <div class="card">
+      <h2>هسته‌ها</h2>
+      <p class="muted" id="core-info"></p>
+      <div class="row-btns"><button id="btn-core-xray" class="chip">بروزرسانی Xray</button><button id="btn-core-md" class="chip">بروزرسانی MasterDns</button></div>
+      <div class="row-btns"><button id="btn-core-sd" class="chip">بروزرسانی StormDNS</button><button id="btn-core-cd" class="chip">بروزرسانی CottenDNS</button></div>
+      <div class="row-btns"><button id="btn-core-upd" class="chip primary"><span class="spin" hidden></span><span id="core-upd-txt">بروزرسانی همهٔ هسته‌ها</span></button><button id="btn-core-reset" class="chip">بازگشت به هستهٔ داخلی</button></div>
+      <p class="muted" id="core-msg"></p>
+    </div>
+    <button class="chip wide pback">بازگشت</button>
+  </section>
+
+  <section id="pg-after" class="spage" hidden>
+    <div class="card">
+      <h2>پس از اتصال</h2>
+      <label class="row"><span>کلید قطع‌کن (Kill Switch): اگر اتصال قطع شد، اینترنت بسته شود تا IP واقعی لو نرود</span><input type="checkbox" id="opt-kill"></label>
+      <label class="row"><span>اگر کانفیگ فعلی داده‌ای جابه‌جا نکرد، خودکار به کانفیگ دیگر وصل شو</span><input type="checkbox" id="opt-auto"></label>
+      <label class="row and-only"><span>با قطع اتصال، برنامه بسته شود (اگر خاموش باشد، برنامه باز می‌ماند)</span><input type="checkbox" id="opt-exit"></label>
+      <label class="row and-only"><span>سایت‌ها و برنامه‌های ایرانی تونل نشوند و مستقیم باز شوند (دامنه‌های .ir و IPهای ایران)</span><input type="checkbox" id="opt-iran"></label>
+    </div>
+    <button class="chip wide pback">بازگشت</button>
+  </section>
+
+  <section id="pg-usage" class="spage" hidden>
+    <div class="card">
+      <h2>آمار مصرف شما</h2>
+      <div id="usage-box" class="usage"></div>
+      <h3 class="ch">حجم مصرف در ۲۴ ساعت اخیر</h3><canvas id="ch-h" class="chart" width="640" height="180"></canvas>
+      <h3 class="ch">حجم مصرف در ۳۰ روز اخیر</h3><canvas id="ch-d" class="chart" width="640" height="180"></canvas>
+    </div>
+    <button class="chip wide pback">بازگشت</button>
+  </section>
+
+  <section id="pg-res" class="spage" hidden>
+    <div class="card">
+      <h2>منابع ما</h2>
+      <div id="resources" class="res"></div>
+      <p class="muted" id="about"></p>
+    </div>
+    <button class="chip wide pback">بازگشت</button>
+  </section>
+</main>
+<div id="cdlg" class="overlay full" hidden>
+  <div class="cbox"><div class="list-head"><h2>انتخاب کشورها (آزمایشی)</h2><button id="c-close" class="chip">بستن</button></div><div id="c-list" class="clist"></div></div>
+</div>
+<div id="subdlg" class="overlay" hidden>
+  <div class="box"><h2>افزودن ساب</h2><input id="sub-name" class="input" placeholder="نام دلخواه (اختیاری)"><input id="sub-url" class="input" dir="ltr" spellcheck="false" placeholder="https://..."><p class="muted" id="sub-msg"></p><div class="row-btns"><button id="sub-ok" class="chip primary">افزودن</button><button id="sub-cancel" class="chip">انصراف</button></div></div>
+</div>
+<div id="gate" class="overlay" hidden>
+  <div class="box"><h2>نسخهٔ شما منسوخ شده است</h2><p>این نسخه از برنامه دیگر پشتیبانی نمی‌شود. برای ادامه، آخرین نسخه را دانلود و نصب کنید.</p><button id="gate-btn" class="chip primary wide">دانلود آخرین نسخه</button><p id="gate-msg" class="muted"></p></div>
+</div>
+<div id="update" class="overlay" hidden>
+  <div class="box"><h2>آپدیت لازم است</h2><p id="update-msg"></p><button id="update-btn" class="chip primary wide">دانلود نسخهٔ جدید</button></div>
+</div>
+<script src="errbox.js"></script><script src="../../engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
